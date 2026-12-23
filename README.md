@@ -1125,6 +1125,16 @@ iabot shadow-report
 "dedupe": { "enabled": true, "cooldown_sec": 21600, "score_delta": 8.0 }
 ```
 
+Windows 长时间运行建议使用仓库根目录的 `serve-watch.ps1`：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\serve-watch.ps1
+```
+
+服务异常退出后脚本会自动重启，并把启动、退出码和错误追加到
+`data/iabot-watch.stdout.log` 与 `data/iabot-watch.stderr.log`。影子记录和运行日志
+只保存在本地，不要提交到 Git。
+
 报告底部会给每个方案的**样本进度条**，并明确说还要攒多少：
 
 ```
