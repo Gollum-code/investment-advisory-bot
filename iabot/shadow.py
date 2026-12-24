@@ -148,8 +148,8 @@ def _dedupe_config(cfg: dict) -> dict:
     d = sh.get("dedupe") or {}
     return {
         "enabled": bool(d.get("enabled", True)),
-        "cooldown_sec": float(d.get("cooldown_sec") or 21600),
-        "score_delta": float(d.get("score_delta") or 8.0),
+        "cooldown_sec": float(d.get("cooldown_sec", 21600)),
+        "score_delta": float(d.get("score_delta", 8.0)),
     }
 
 

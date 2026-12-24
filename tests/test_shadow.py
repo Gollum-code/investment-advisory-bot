@@ -78,6 +78,15 @@ class TestTf4hVariant(unittest.TestCase):
 
 
 class TestRecord(unittest.TestCase):
+    def test_dedupe_config_preserves_explicit_zero_values(self):
+        from iabot.shadow import _dedupe_config
+        cfg = _cfg()
+        cfg["schedule"]["shadow"]["dedupe"].update(
+            {"cooldown_sec": 0, "score_delta": 0})
+        out = _dedupe_config(cfg)
+        self.assertEqual(out["cooldown_sec"], 0.0)
+        self.assertEqual(out["score_delta"], 0.0)
+
     def test_writes_one_line_per_variant_and_symbol(self):
         snap = _trading_snapshot()
         with mock.patch("iabot.shadow.build_plan",
@@ -264,6 +273,12 @@ class TestReport(unittest.TestCase):
         v = report(entries, candles)["variants"]["base"]
         self.assertEqual(v["pending"], 1)
         self.assertEqual(v["decided"], 0)
+
+    def test_zero_sample_summary_has_no_win_rate_claim(self):
+        from iabot.shadow import readiness
+        summary = summarize([{"variant": "base", "outcome": "pending", "r": None}])
+        self.assertEqual(summary["variants"]["base"]["win_rate"], 0.0)
+        self.assertEqual(readiness(summary)["base"]["status"], "不足")
 
     def test_variants_compared_separately(self):
         entries = [self._entry("base"), self._entry("trend_veto")]

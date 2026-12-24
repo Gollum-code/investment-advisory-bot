@@ -797,13 +797,17 @@ def cmd_shadow_report(args) -> int:
     print("=" * 74)
     print(" 影子账户报告（只记录不下单，用真实 K 线判定结局）")
     print("-" * 74)
-    print(" 方案          信号   已定   待定   胜率    期望R     95%区间")
+    print(" 方案          信号   已定   待定   胜率    期望R     95%区间     状态")
     for name, v in out["variants"].items():
         ci = v["expectancy_ci"]
         ci_s = (f"[{ci[0]:+.3f},{ci[1]:+.3f}]" if ci else "样本不足")
+        readiness_row = ready.get(name, {})
+        status = readiness_row.get("status", "未知")
+        win_rate = f"{v['win_rate']*100:5.1f}%" if status != "不足" else "  暂无"
         print(f"  {name:<13s} {v['signals']:>4d}  {v['decided']:>5d}  "
-              f"{v['pending']:>4d}  {v['win_rate']*100:>5.1f}%  "
-              f"{v['expectancy_r']:+.4f}  {ci_s}")
+              f"{v['pending']:>4d}  {win_rate}  "
+              f"{v['expectancy_r']:+.4f}  {ci_s:<18s} {status}")
+    print(" 说明：样本不足时隐藏胜率点估计；达到初步门槛后仍需结合区间与市场分段判断。")
     print("-" * 74)
     for name, r in ready.items():
         bar_n = int(r["progress"] * 20)

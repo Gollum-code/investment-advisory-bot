@@ -1,7 +1,11 @@
 """CLI 渲染、参数解析与缓存保鲜的单元测试。"""
 
 import copy
+import io
 import unittest
+from contextlib import redirect_stdout
+from types import SimpleNamespace
+from unittest import mock
 
 from iabot import __main__ as cli
 from iabot.advisor import Advisor
@@ -26,6 +30,23 @@ class TestHeadline(unittest.TestCase):
     def test_wait(self):
         plan = build_plan(make_snapshot(**RANGE), cfg_with(), mode="intraday")
         self.assertIn("观望", cli._headline(plan.to_dict()))
+
+
+class TestShadowReportCli(unittest.TestCase):
+    def test_hides_win_rate_when_sample_is_below_minimum(self):
+        from iabot.shadow import summarize
+        summary = summarize([{"variant": "base", "outcome": "pending", "r": None}])
+        args = SimpleNamespace(json=False)
+        output = io.StringIO()
+        with (mock.patch("iabot.shadow.load", return_value=[{"symbol": "A-USDT", "plan": {}}
+                                                             ]),
+              mock.patch("iabot.__main__.load_config", return_value=DEFAULTS),
+              mock.patch("iabot.__main__.Advisor"),
+              mock.patch("iabot.shadow.report", return_value=summary),
+              redirect_stdout(output)):
+            self.assertEqual(cli.cmd_shadow_report(args), 0)
+        self.assertIn("暂无", output.getvalue())
+        self.assertIn("样本不足", output.getvalue())
 
 
 class TestRenderPlan(unittest.TestCase):
