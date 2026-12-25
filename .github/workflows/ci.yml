@@ -8,7 +8,9 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-latest 已切到 26.04，setup-python 不再提供 Python 3.9 的预构建版本。
+    # 项目仍支持 Python >=3.9，因此固定到仍能覆盖 3.9 的 LTS runner。
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version: ["3.9", "3.10", "3.11", "3.12"]
